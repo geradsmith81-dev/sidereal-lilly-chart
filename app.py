@@ -151,8 +151,7 @@ _body, _foot = st.container(), st.container()
 with _foot:
     user_profile.desktop_footer()
 with _body:
-    try:
+    if explain:
+        explain.run(_run_page)     # a st.stop() in a page ends the page; the pop-up windows are added after it
+    else:
         _run_page()
-    finally:                       # also when a page ends early with st.stop()
-        if explain:
-            explain.mount()

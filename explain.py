@@ -13,6 +13,7 @@ Nothing is sent anywhere: the windows are built in the visitor's browser from te
 """
 import functools
 import html
+import threading
 import inspect
 import json
 import os
@@ -722,7 +723,53 @@ def mount():
     r = _reg()
     try:
         with st.container(key='sidereal_explain_box'):
-            st.markdown('<style>.st-key-sidereal_explain_box{display:none !important;}</style>', unsafe_allow_html=True)
+            # the styles also come with the page itself, so the names look right before the script has started
+            st.markdown('<style>.st-key-sidereal_explain_box{display:none !important;}' + _CSS + '</style>',
+                        unsafe_allow_html=True)
             _component(key='sidereal_explain', data={'help': r['help'], 'hkey': r['hkey'], 'items': r['items'], 'css': _CSS})
     except Exception:
         pass
+
+
+# A page that ends early with st.stop() (e.g. the Chart page in Simple view) used to end the whole run, and Streamlit
+# throws away anything drawn after a stop, so the pop-up script never reached the browser. While a page runs inside
+# run(), st.stop() ends only the page; the pop-up script is then drawn and the run ends normally.
+# The switch is per thread, so one visitor's page never changes what st.stop() does for another.
+_TLS = threading.local()
+
+
+class _PageStopped(BaseException):
+    """Raised by st.stop() inside run(): ends the page, not the run."""
+
+
+def _install_stop_guard():
+    real = getattr(st, '_xp_real_stop', None)
+    if real is None:
+        real = st.stop
+        try:
+            st._xp_real_stop = real
+        except Exception:
+            return
+
+    def stop():
+        if getattr(_TLS, 'guard', False):
+            raise _PageStopped()
+        return real()
+    stop.__doc__ = getattr(real, '__doc__', None)
+    try:
+        st.stop = stop
+    except Exception:
+        pass
+
+
+def run(page):
+    """Run the page (a function); a st.stop() in it ends only the page. Then hand the pop-up windows to the browser."""
+    _install_stop_guard()
+    _TLS.guard = True
+    try:
+        page()
+    except _PageStopped:
+        pass
+    finally:
+        _TLS.guard = False
+        mount()

@@ -265,7 +265,8 @@ with left:
         st.caption('  \n'.join(cw.legend_lines(theme.WHEEL_THEME_PHONE)))
     # the names on the wheel, clickable (user request): each window says what the body or sign means, and where it
     # stands in this chart
-    explain.chips([r['body'] for r in rows] + [R['asc']['constellation']] + [r['band'] for r in rows],
+    # all thirteen constellations of the ecliptic, in the order of the zodiac (user request), not only the occupied ones
+    explain.chips([r['body'] for r in rows] + list(explain.IAU_SIGN),
                   'Tap a name on the wheel', ctx=NAME_CTX)
 
 with right:
