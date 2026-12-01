@@ -5,6 +5,19 @@ import os
 import pandas as pd
 import streamlit as st
 import matplotlib
+import inspect
+
+
+# Month lists open without the phone or tablet keyboard (user request, Dec 2026): filter_mode=None turns typing off in
+# the box, so the keyboard stays closed and the whole list can be scrolled. (Streamlit makes only lists of up to 10
+# items keyboard-free by itself.) An older Streamlit without filter_mode gets an ordinary box.
+_NO_TYPING = {'filter_mode': None} if 'filter_mode' in inspect.signature(st.selectbox).parameters else {}
+
+
+def month_box(where, *args, **kwargs):
+    """where.selectbox(...) without typing, for month lists."""
+    return where.selectbox(*args, **kwargs, **_NO_TYPING)
+
 matplotlib.use('Agg')
 
 import sidereal_engine as se
@@ -148,7 +161,7 @@ with device.input_panel('Chart input: date, time and place'):
     yc, mc_, dc = st.columns([1.3, 1.4, 1])
     year = yc.number_input('Year', min_value=1850, max_value=2149, step=1, key='c_year',
                            help='Type any year from 1850 to 2149 (range of the NASA JPL DE440s data).')
-    month = mc_.selectbox('Month', range(1, 13), format_func=lambda m: calendar.month_abbr[m], key='c_month')
+    month = month_box(mc_, 'Month', range(1, 13), format_func=lambda m: calendar.month_abbr[m], key='c_month')
     ndays = calendar.monthrange(int(year), int(month))[1]
     if st.session_state.get('day_value', 1) > ndays:          # e.g. 31 Jan -> Feb keeps the last day
         st.session_state['day_value'] = ndays

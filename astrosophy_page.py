@@ -19,6 +19,19 @@ import device
 import theme
 import user_profile as UP
 from astrosophy import astro_inputs as inputs
+import inspect
+
+
+# Month lists open without the phone or tablet keyboard (user request, Dec 2026): filter_mode=None turns typing off in
+# the box, so the keyboard stays closed and the whole list can be scrolled. (Streamlit makes only lists of up to 10
+# items keyboard-free by itself.) An older Streamlit without filter_mode gets an ordinary box.
+_NO_TYPING = {'filter_mode': None} if 'filter_mode' in inspect.signature(st.selectbox).parameters else {}
+
+
+def month_box(where, *args, **kwargs):
+    """where.selectbox(...) without typing, for month lists."""
+    return where.selectbox(*args, **kwargs, **_NO_TYPING)
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -148,7 +161,7 @@ with device.input_panel("Birth data: date, time and place", expanded=not UP.has_
         label_txt = st.text_input("Name or label (optional)", "", key="b_label")
         c1, c2, c3 = st.columns([1.1, 1.3, 0.9])
         year = c1.number_input("Year", min_value=y_min, max_value=y_max, value=2000, step=1, key="b_year")
-        month = c2.selectbox("Month", MONTHS, index=0, key="b_month")
+        month = month_box(c2, "Month", MONTHS, index=0, key="b_month")
         m_i = MONTHS.index(month) + 1
         max_day = calendar.monthrange(int(year), m_i)[1]
         if st.session_state.get("day_value", 1) > max_day:

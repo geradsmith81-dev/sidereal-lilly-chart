@@ -16,6 +16,19 @@ import user_profile as upf
 import device
 import voice
 from calendar_view import GRADE_TXT, compute, heatmap, reasons, day_list
+import inspect
+
+
+# Month lists open without the phone or tablet keyboard (user request, Dec 2026): filter_mode=None turns typing off in
+# the box, so the keyboard stays closed and the whole list can be scrolled. (Streamlit makes only lists of up to 10
+# items keyboard-free by itself.) An older Streamlit without filter_mode gets an ordinary box.
+_NO_TYPING = {'filter_mode': None} if 'filter_mode' in inspect.signature(st.selectbox).parameters else {}
+
+
+def month_box(where, *args, **kwargs):
+    """where.selectbox(...) without typing, for month lists."""
+    return where.selectbox(*args, **kwargs, **_NO_TYPING)
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 me = upf.get()
@@ -191,7 +204,7 @@ with st.container(border=True):
         today = dt.date.today()
         y_, m_, d_ = st.columns([1.3, 1.4, 1])
         year = y_.number_input('Year', 1850, 2149, min(max(today.year, 1850), 2149), 1, key='fr_year')
-        month = m_.selectbox('Month', range(1, 13), index=today.month - 1, format_func=lambda m: calendar.month_abbr[m], key='fr_month')
+        month = month_box(m_, 'Month', range(1, 13), index=today.month - 1, format_func=lambda m: calendar.month_abbr[m], key='fr_month')
         nd = calendar.monthrange(int(year), int(month))[1]
         day = d_.number_input('Day', 1, nd, min(today.day, nd), 1, key='fr_day')
         start = dt.date(int(year), int(month), int(day))
