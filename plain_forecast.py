@@ -19,6 +19,7 @@ import glossary
 import lilly_layer as ll
 import theme
 import user_profile
+import explain
 try:
     import school
 except ModuleNotFoundError:          # an older app without the Lilly / Ptolemy switch
@@ -339,16 +340,16 @@ def show(fc, R, rows, bands, cusps, stars, ph, lat, lon, elev, tzkey, local, bea
                     'page of his book and how much it counted.')
 
     st.markdown('#### In short')
-    st.markdown(overview(fc, R))
+    explain.md(overview(fc, R))
 
     st.markdown('#### What the Forecast is saying')
     c1, c2 = st.columns(2)
     with c1:
         st.markdown('**Encouraging signs**')
-        st.markdown(_plain_list(fc['strengths'], 'None under the current rules.'))
+        explain.md(_plain_list(fc['strengths'], 'None under the current rules.'))
     with c2:
         st.markdown('**Where to take care**')
-        st.markdown(_plain_list(fc['weaknesses'], 'None under the current rules.'))
+        explain.md(_plain_list(fc['weaknesses'], 'None under the current rules.'))
     with st.expander('Show the working', icon=':material/calculate:'):
         working(fc)
 
@@ -517,7 +518,7 @@ def working_undertaking(j, q, skip=(), name='Total'):
 def _rule_items(items):
     for x in items:
         with st.container(border=True):
-            st.markdown(('⚠ ' if _is_caution(x) else '') + x['text'])
+            explain.md(('⚠ ' if _is_caution(x) else '') + x['text'])
             src = _once(glossary.cite_links(x['source']), 'Same source as above')
             b = _basis(x)
             st.caption(src + (f' · {b}' if b and b.lower() != 'sourced' else ''))

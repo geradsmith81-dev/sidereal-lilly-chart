@@ -35,6 +35,7 @@ import school
 import ptolemy_layer as pt
 import ptolemy_forecast
 import voice
+import explain
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORD = ll._ord
@@ -119,19 +120,19 @@ def sky_card(rows, bands, local):
     leave = local + dt.timedelta(days=s['exit_days'])
     with st.container(border=True):
         st.markdown('**The sky at this moment**')
-        st.markdown(f"{s['symbol']} **{s['phase']}**, {s['lit']}% lit: the Moon is "
+        explain.md(f"{s['symbol']} **{s['phase']}**, {s['lit']}% lit: the Moon is "
                     f"{'increasing' if s['waxing'] else 'decreasing'} in light ({'+2' if s['waxing'] else '-2'} for her in "
                     + ("Ptolemy's testimonies, after III.13)." if school.is_ptolemy() else "Lilly's table)."))
-        st.markdown('**Retrograde:** ' + (', '.join(s['retrograde']) if s['retrograde'] else 'no planet') + '.')
+        explain.md('**Retrograde:** ' + (', '.join(s['retrograde']) if s['retrograde'] else 'no planet') + '.')
         if s['void']:
-            st.markdown(f"**The Moon is void of course** until she leaves {s['band']} ({_span(s['exit_days'])}, "
+            explain.md(f"**The Moon is void of course** until she leaves {s['band']} ({_span(s['exit_days'])}, "
                         f"{leave:%a %H:%M} local). " + ("Void of course is Lilly's term (a time when things begun go on "
                                                          "with difficulty); the Tetrabiblos does not use it."
                                                          if school.is_ptolemy() else
                                                          "Lilly: a time when things begun go on with difficulty."))
         else:
             p, asp, days = s['next']
-            st.markdown(f"**The Moon's next contact:** {asp} with {p}, in {_span(days)}. She leaves {s['band']} in "
+            explain.md(f"**The Moon's next contact:** {asp} with {p}, in {_span(days)}. She leaves {s['band']} in "
                         f"{_span(s['exit_days'])} ({leave:%a %H:%M} local).")
         glossary.chips((['p_moon', 'p_retrograde'] if school.is_ptolemy() else ['moon_light', 'retrograde'])
                        + ['void', 'aspects'], 'sky')
@@ -240,6 +241,20 @@ if not voice.polite():
         st.toggle('Say it straight', key='punch_straight',
                   help='Swap the joke for a plain sentence with the same facts, and back.')
 
+# one line per name for its pop-up window: where it stands in this chart
+NAME_CTX = {}
+for _p in R['planets']:
+    NAME_CTX[_p['planet']] = (f"In this chart: in {_p['constellation']}, "
+                              + (f"place {_p['house']}" if PT else f"{ORD(_p['house'])} house") + f", net score {_p['net']:+d}"
+                              + (', retrograde' if _p.get('retrograde') else '') + '.')
+for _r in rows:
+    NAME_CTX.setdefault(_r['body'], f"In this chart: in {_r['band']}.")
+_held = {}
+for _r in rows:
+    _held.setdefault(_r['band'], []).append(_r['body'])
+for _c, _bs in _held.items():
+    NAME_CTX[_c] = 'In this chart: ' + ', '.join(_bs) + (' (and it is rising)' if _c == R['asc']['constellation'] else '') + '.'
+NAME_CTX.setdefault(R['asc']['constellation'], 'In this chart: it is rising (the Ascendant).')
 left, right = st.columns([1.15, 1])
 with left:
     fig = cw.draw_wheel(rows, bands, f'{place}, {local:%d %b %Y %H:%M}', asc, mc, cusps=cusps,
@@ -248,6 +263,10 @@ with left:
     st.pyplot(fig, width='stretch')
     if PHONE:
         st.caption('  \n'.join(cw.legend_lines(theme.WHEEL_THEME_PHONE)))
+    # the names on the wheel, clickable (user request): each window says what the body or sign means, and where it
+    # stands in this chart
+    explain.chips([r['body'] for r in rows] + [R['asc']['constellation']] + [r['band'] for r in rows],
+                  'Tap a name on the wheel', ctx=NAME_CTX)
 
 with right:
   if PT:
@@ -302,7 +321,7 @@ with right:
 
 st.subheader('Forecast')
 with st.container(border=True):
-    st.markdown(fc['summary'] if FULL else plain_forecast.overview(fc, R))
+    explain.md(fc['summary'] if FULL else plain_forecast.overview(fc, R), NAME_CTX)
     # the plain-English summary first and most prominent (user request), then the Strengths and the Weaknesses;
     # each opens in its own window
     if st.button(voice.say('What the hell does this mean?', 'What does this mean?'), type='primary', icon=':material/lightbulb:', key='plain_btn',
@@ -361,11 +380,11 @@ if PT:
             if p['net'] == 0 and p['planet'] != 'Moon':
                 pos += ' (a net of zero is read with the honourable text)'
             if p['planet'] == 'Moon':
-                st.markdown(f"**{pos}** (net {p['net']:+d}). Ptolemy on the Moon, *{label}*:")
+                explain.md(f"**{pos}** (net {p['net']:+d}). Ptolemy on the Moon, *{label}*:", NAME_CTX)
             elif p['planet'] == 'Sun':
-                st.markdown(f"**{pos}.** Ptolemy on the Sun, which aids the planet that governs the soul, *{label}*:")
+                explain.md(f"**{pos}.** Ptolemy on the Sun, which aids the planet that governs the soul, *{label}*:", NAME_CTX)
             else:
-                st.markdown(f"**{pos}.** Ptolemy on {p['planet']} as ruler of the soul, *{label}*:")
+                explain.md(f"**{pos}.** Ptolemy on {p['planet']} as ruler of the soul, *{label}*:", NAME_CTX)
             st.markdown(f"> {text}  \n> <small>{link}</small>", unsafe_allow_html=True)
             nat, ncite = pt.nature(p['planet'])
             st.caption(f"Nature ({ncite.replace('Tetrabiblos ', '')}): {nat}")
@@ -402,7 +421,7 @@ else:
         with st.expander(head):
             text, cite = ll.reading(p['planet'], p['condition'])
             label = 'when ill dignified' if p['condition'] == 'ill dignified' else 'when well dignified'
-            st.markdown(f"**Essentially {p['condition']}.** Lilly on {p['planet']} *{label}*:")
+            explain.md(f"**Essentially {p['condition']}.** Lilly on {p['planet']} *{label}*:", NAME_CTX)
             st.markdown(f"> {text}  \n> <small>{cite}</small>", unsafe_allow_html=True)
             if p['true_constellation'] != p['constellation']:
                 st.caption(f"Its actual position (RA/Dec) lies in {p['true_constellation']}, off the ecliptic band. "
@@ -441,6 +460,7 @@ tab = pd.DataFrame([dict(Body=r['body'], **{'Ecl. long. (°)': round(r['ecl_lon'
                          **{('Place' if PT else 'House'): (pt.place_of(r['ecl_lon'], cusps) if PT else se.house_of(r['ecl_lon'], cusps))})
                     for r in rows])
 device.table(tab, ['Body', 'Ecliptic band', 'Place' if PT else 'House'])
+explain.chips([r['body'] for r in rows] + [r['band'] for r in rows], 'Tap a name in the table', ctx=NAME_CTX)
 if PHONE:
     st.caption('Phone layout shows the main columns of each table. To see them all, switch off "Phone layout" '
                'in the sidebar (open it with the arrow at the top left).')

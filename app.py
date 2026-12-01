@@ -53,6 +53,12 @@ def _refresh_stale_modules():
 
 _refresh_stale_modules()
 
+# explanatory pop-up windows: the "?" icons and the planet and constellation names (explain.py)
+try:
+    import explain
+    explain.install_help_capture()
+except ModuleNotFoundError:            # explain.py not uploaded yet: plain tooltips only
+    explain = None
 import user_profile
 
 st.set_page_config(page_title='The Sidereal Oracle', layout='wide',
@@ -61,6 +67,8 @@ st.set_page_config(page_title='The Sidereal Oracle', layout='wide',
 import desktop as dk  # noqa: E402  (desktop-only controls; inert on the hosted copy)
 
 dk.require_password(st)
+if explain:
+    explain.new_page()             # a fresh register of this run's help texts and clickable names
 try:
     import sidereal_engine  # noqa: F401  (loads, or on first start downloads, the JPL file)
 except Exception as e:          # e.g. first start without internet: de440s.bsp cannot be downloaded
@@ -118,7 +126,7 @@ def _run_page():
         else:
             if not (e.name and os.path.exists(os.path.join(HERE, 'app.py')) and not os.path.exists(os.path.join(HERE, e.name + '.py'))
                     and e.name in ('glossary', 'qr_code', 'voice', 'school', 'ptolemy_layer',
-                                               'ptolemy_forecast')):
+                                               'ptolemy_forecast', 'explain')):
                 raise
             st.error(f"**A file of the app is missing:** `{e.name}.py`. Upload all the files from the newest GitHub zip again "
                      f"(including `{e.name}.py`), then click **Manage app** (bottom right) > the three dots > **Reboot app**.")
@@ -143,4 +151,8 @@ _body, _foot = st.container(), st.container()
 with _foot:
     user_profile.desktop_footer()
 with _body:
-    _run_page()
+    try:
+        _run_page()
+    finally:                       # also when a page ends early with st.stop()
+        if explain:
+            explain.mount()

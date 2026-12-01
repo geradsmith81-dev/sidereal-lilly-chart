@@ -215,7 +215,10 @@ st.subheader('Words used in the app')
 st.markdown("Short explanations of Lilly's terms. Each page number opens that page of the 1647 book (the Wellcome "
             "Library copy on the Internet Archive). The same explanations open from the small buttons marked "
             "\u24d8 on the Chart page. Where Skyscript, the Medieval Astrology Guide or CHANI define the same word, a "
-            "**More** link opens their entry in a new tab; other writers' definitions can differ from Lilly's in details.")
+            "**More** link opens their entry in a new tab; other writers' definitions can differ from Lilly's in details. "
+            "Every round **?** icon beside a setting opens its explanation in a small window when you tap or click it, and "
+            "the names of the planets and constellations (dotted underline, or the rows of names under the wheel and the "
+            "Bodies table) open a window on what they mean in the reading you have chosen, Lilly's or Ptolemy's.")
 with st.expander('Show all the words', icon=':material/menu_book:'):
     glossary.full_list()
 
