@@ -645,6 +645,8 @@ body.xp-open [data-testid="stTooltipContent"]{display:none !important;}
 #xp-pop .xp-x:focus-visible{outline:2px solid #6fd0dc;outline-offset:2px;}
 @media (max-width:640px){#xp-pop{align-items:flex-end;padding:0;}#xp-pop .xp-card{max-width:none;border-radius:18px 18px 0 0;
  max-height:86vh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}}
+@media (pointer:coarse){#xp-pop .xp-card{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));}}
+@media (pointer:coarse) and (min-width:641px){#xp-pop{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}}
 """
 _JS = """
 export default function (component) {

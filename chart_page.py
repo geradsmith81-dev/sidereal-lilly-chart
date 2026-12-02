@@ -267,7 +267,7 @@ with left:
     # stands in this chart
     # all thirteen constellations of the ecliptic, in the order of the zodiac (user request), not only the occupied ones
     explain.chips([r['body'] for r in rows] + list(explain.IAU_SIGN),
-                  'Tap a name on the wheel', ctx=NAME_CTX)
+                  'Tap a name from the wheel', ctx=NAME_CTX)
 
 with right:
   if PT:
