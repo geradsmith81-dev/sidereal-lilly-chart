@@ -19,7 +19,7 @@ from __future__ import annotations
 import math
 import os
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import numpy as np
 from skyfield.api import Loader, load_constellation_map, load_constellation_names
@@ -30,6 +30,14 @@ from skyfield.nutationlib import iau2000b_radians, mean_obliquity
 HERE = os.path.dirname(os.path.abspath(__file__))
 # inside the Oracle apps this package sits in a sub-folder: the JPL file is the app's own (its ephem folder)
 EPHEM_DIR = os.path.join(os.path.dirname(HERE), "ephem")
+
+
+def ephem_dir():
+    """Where the JPL file is read from: the program folder's ephem folder when it holds the file, otherwise the
+    per-user folder the launcher gives in SIDEREALORACLE_EPHEM_DIR, as in sidereal_engine.py (finding SA-28)."""
+    if any(os.path.exists(os.path.join(EPHEM_DIR, n)) for n in ("de440.bsp", "de440s.bsp")):
+        return EPHEM_DIR
+    return os.environ.get("SIDEREALORACLE_EPHEM_DIR") or EPHEM_DIR
 
 BODIES = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn",
           "Uranus", "Neptune", "Pluto"]
@@ -53,9 +61,10 @@ SIDEREAL_MONTH = 27.321661  # days
 # --------------------------------------------------------------------------- data
 class _Sky:
     def __init__(self):
-        load = Loader(EPHEM_DIR, verbose=False)
+        folder = ephem_dir()
+        load = Loader(folder, verbose=False)
         self.ts = load.timescale(builtin=True)
-        full = os.path.join(EPHEM_DIR, "de440.bsp")
+        full = os.path.join(folder, "de440.bsp")
         self.ephem_name = "de440.bsp" if os.path.exists(full) else "de440s.bsp"
         self.eph = load(self.ephem_name)
         self.earth, self.sun = self.eph["earth"], self.eph["sun"]

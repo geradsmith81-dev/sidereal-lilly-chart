@@ -24,7 +24,7 @@ time linearly onto the seven years.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import numpy as np
 import pandas as pd
@@ -43,12 +43,11 @@ def _crossings(f, t_start_jd, t_end_jd, target, step=0.125):
     for i in range(len(grid) - 1):
         if d[i] < 0 <= d[i + 1] and (d[i + 1] - d[i]) < 90:  # forward pass, not the +/-180 wrap
             lo, hi = grid[i], grid[i + 1]
-            dlo = d[i]
             for _ in range(40):  # bisection to ~1e-12 d
                 mid = 0.5 * (lo + hi)
                 dm = float(E.wrap180(f(ts.tt_jd(mid)) - target))
                 if dm < 0:
-                    lo, dlo = mid, dm
+                    lo = mid
                 else:
                     hi = mid
                 if hi - lo < 1e-7:

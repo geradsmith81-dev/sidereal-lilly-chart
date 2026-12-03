@@ -15,7 +15,7 @@ coincide with the outer birth horoscope (GA 151, lecture 4).
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from datetime import datetime
 
 import pandas as pd
 
