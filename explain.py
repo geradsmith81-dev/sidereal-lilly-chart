@@ -14,7 +14,6 @@ Nothing is sent anywhere: the windows are built in the visitor's browser from te
 import functools
 import html
 import threading
-import inspect
 import json
 import os
 import re
@@ -528,7 +527,7 @@ def const_entry(iau, ctx=''):
         facts.append(f'the fall of {_the(d["fall"])}')
     tri = ' by day, '.join(_the(x) for x in (d.get('triplicity_day'), d.get('triplicity_night')) if x)
     b = (f'<p><b>Its nature</b> ({_lilly_cite(r.get("page", ""))}):</p>{_q(r.get("nature", ""))}'
-         + (f'<p>In Lilly\'s table it is ' + '; '.join(facts) + (f'; its triplicity is ruled by {tri} by night' if
+         + ('<p>In Lilly\'s table it is ' + '; '.join(facts) + (f'; its triplicity is ruled by {tri} by night' if
                                                                  d.get('triplicity_day') and d.get('triplicity_night')
                                                                  and d['triplicity_day'] != d['triplicity_night'] else '')
             + f' (<a href="{_scan(104)}" target="_blank" rel="noopener">p.104</a>).</p>' if facts else '')

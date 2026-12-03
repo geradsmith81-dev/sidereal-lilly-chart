@@ -70,7 +70,7 @@ dk.require_password(st)
 if explain:
     explain.new_page()             # a fresh register of this run's help texts and clickable names
 try:
-    import sidereal_engine  # noqa: F401  (loads, or on first start downloads, the JPL file)
+    importlib.import_module('sidereal_engine')   # loads, or on first start downloads, the JPL file
 except Exception as e:          # e.g. first start without internet: de440s.bsp cannot be downloaded
     st.error('The NASA JPL planetary data file (de440s.bsp, about 32 MB) could not be loaded or downloaded. '
              'Check the internet connection and reload the page. Details: ' + str(e))

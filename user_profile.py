@@ -35,18 +35,9 @@ from PIL import Image, ImageOps
 
 import desktop as dk
 import places
-import inspect
-
-
-# Month lists open without the phone or tablet keyboard (user request, Dec 2026): filter_mode=None turns typing off in
-# the box, so the keyboard stays closed and the whole list can be scrolled. (Streamlit makes only lists of up to 10
-# items keyboard-free by itself.) An older Streamlit without filter_mode gets an ordinary box.
-_NO_TYPING = {'filter_mode': None} if 'filter_mode' in inspect.signature(st.selectbox).parameters else {}
-
-
-def month_box(where, *args, **kwargs):
-    """where.selectbox(...) without typing, for month lists."""
-    return where.selectbox(*args, **kwargs, **_NO_TYPING)
+# Month lists open without the phone or tablet keyboard (user request, Dec 2026): sharedcore.ui.month_box passes
+# filter_mode=None to the selectbox, so the keyboard stays closed and the whole list can be scrolled.
+from sharedcore.ui import month_box  # noqa: E402
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,7 +55,9 @@ def is_local():
 def _local():
     """True when this visitor's profile is kept on this computer's disk: the desktop app, used at this computer.
     Visitors from other devices (network sharing) never see or change the saved profile."""
-    return _DISK and dk.client_is_local(st)
+    # The launcher sets both SIDEREALORACLE_PROFILE_DIR and SIDEREALORACLE_DESKTOP. A hosted copy with only the folder
+    # variable set must not keep every visitor's profile in one file on the server (finding SA-19).
+    return _DISK and dk.is_desktop() and dk.client_is_local(st)
 
 
 MAX_NAME = 40

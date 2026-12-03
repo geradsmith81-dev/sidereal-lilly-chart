@@ -1,0 +1,41 @@
+UPLOAD THESE FILES (read first)
+
+Upload everything in this folder to the GitHub repository sidereal-lilly-chart with "Add file" > "Upload files",
+including the folder "sharedcore", then reboot the app on share.streamlit.io.
+Full steps: "The Sidereal Oracle update - install steps.txt", part 2.
+
+Changed (14):
+    app.py
+    astrosophy/astrosophy_engine.py
+    astrosophy/astrosophy_layer.py
+    astrosophy/prenatal.py
+    astrosophy_page.py
+    chart_page.py
+    chart_wheel.py
+    desktop.py
+    device.py
+    electional.py
+    elections_page.py
+    explain.py
+    friends_page.py
+    user_profile.py
+New (16):
+    app_spec.py
+    sharedcore/PINNED.txt
+    sharedcore/__init__.py
+    sharedcore/appspec.py
+    sharedcore/atomic.py
+    sharedcore/bootstrap.py
+    sharedcore/compat.py
+    sharedcore/desktop.py
+    sharedcore/device.py
+    sharedcore/ics.py
+    sharedcore/integrity.py
+    sharedcore/launcher.py
+    sharedcore/locks.py
+    sharedcore/qr_code.py
+    sharedcore/share_window.pyw
+    sharedcore/ui.py
+Unchanged: the other files (included so the folder is complete).
+
+.streamlit/config.toml: no change in this update; the repository keeps its own .streamlit/config.toml, so there is nothing to paste. The repository also holds some stray copies at its top level (for example astrosophy_engine.py, prenatal.py, sources (1).csv, __init__.py) from an earlier upload; the app does not use them and this update does not need them removed.

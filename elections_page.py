@@ -1,15 +1,10 @@
 """Page 2: auspicious dates to begin an undertaking (elections), framed from Lilly's principles."""
 import calendar
 import datetime as dt
-import io
 import os
-from zoneinfo import ZoneInfo
-import numpy as np
 import pandas as pd
 import sys
 import streamlit as st
-from matplotlib.figure import Figure
-from matplotlib.colors import ListedColormap
 
 import sidereal_engine as se
 import lilly_layer as ll
@@ -21,22 +16,13 @@ import natal
 import theme
 import device
 import voice
-import inspect
-
-
-# Month lists open without the phone or tablet keyboard (user request, Dec 2026): filter_mode=None turns typing off in
-# the box, so the keyboard stays closed and the whole list can be scrolled. (Streamlit makes only lists of up to 10
-# items keyboard-free by itself.) An older Streamlit without filter_mode gets an ordinary box.
-_NO_TYPING = {'filter_mode': None} if 'filter_mode' in inspect.signature(st.selectbox).parameters else {}
-
-
-def month_box(where, *args, **kwargs):
-    """where.selectbox(...) without typing, for month lists."""
-    return where.selectbox(*args, **kwargs, **_NO_TYPING)
+# Month lists open without the phone or tablet keyboard (user request, Dec 2026): sharedcore.ui.month_box passes
+# filter_mode=None to the selectbox, so the keyboard stays closed and the whole list can be scrolled.
+from sharedcore.ui import month_box  # noqa: E402
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-from calendar_view import PAL, GRADE_COL, GRADE_TXT, compute, heatmap, reasons, day_list
+from calendar_view import GRADE_TXT, compute, heatmap, reasons, day_list
 
 
 user_profile.title(voice.say('Auspicious dates · when to get shit done', 'Auspicious dates · elections after William Lilly'),

@@ -9,36 +9,25 @@ With it on:
   * tables show their most important columns only, in black text on a parchment background;
   * the starfield background is a smaller portrait copy.
 Desktop screens are unchanged.
+
+KEY, PHONE_WORDS, detected(), phone() and input_panel() come from sharedcore/device.py; the help text of the
+switch, the Simple / Full view switch and the table helpers below are this app's own.
 """
 import html
 
 import streamlit as st
 
-KEY = 'phone_layout'
-PHONE_WORDS = ('mobi', 'iphone', 'ipod', 'android')
+from sharedcore import device as _core
+from sharedcore.device import KEY, PHONE_WORDS, detected, input_panel, phone  # noqa: F401
 
 
-def detected():
-    """True when the browser identifies itself as a phone (or an Android tablet)."""
-    try:
-        ua = (st.context.headers.get('User-Agent') or '').lower()
-    except Exception:            # no browser (tests) or an old Streamlit
-        ua = ''
-    return any(w in ua for w in PHONE_WORDS)
-
-
-def phone():
-    if KEY not in st.session_state:
-        st.session_state[KEY] = detected()
-    return bool(st.session_state[KEY])
+_HELP = ('Fits the pages to a phone screen: inputs in a panel at the top of the page, calendars as '
+         'lists, larger chart symbols and shorter tables. It switches on by itself on phones.')
 
 
 def switch():
     """The sidebar switch. Call once per run, from app.py, before the page runs."""
-    phone()
-    st.sidebar.toggle('Phone layout', key=KEY,
-                      help='Fits the pages to a phone screen: inputs in a panel at the top of the page, calendars as '
-                           'lists, larger chart symbols and shorter tables. It switches on by itself on phones.')
+    _core.switch(help=_HELP)
 
 
 VIEW = 'view_full'
@@ -60,13 +49,6 @@ def view_switch():
                       help="Off: Simple view - the chart, the sky at this moment and the forecast in plain words. "
                            "On: also the tables of points (Lilly's or Ptolemy's), the planets in the author's words, "
                            "the aspects and the sources.")
-
-
-def input_panel(label, expanded=False):
-    """Where a page puts its inputs: the sidebar on a computer, a fold-out panel on a phone."""
-    if phone():
-        return st.expander(label, expanded=expanded, icon=':material/tune:')
-    return st.sidebar
 
 
 def where_inputs():

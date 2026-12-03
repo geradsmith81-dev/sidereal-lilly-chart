@@ -133,7 +133,7 @@ def draw_wheel(rows, bands, title, asc, mc, cusps=None, scores=None, aspects=Non
         off = r['constellation'] not in ZODIACAL
         col = th_['accent'] if off else th_['up']
         sc = scores.get(r['body']) if scores else None
-        cx, sy = np.cos(th + ax.get_theta_offset()), np.sin(th + ax.get_theta_offset())
+        cx = np.cos(th + ax.get_theta_offset())
         right_half = cx > 0
         if compact:
             # the planet's symbol is the marker (filled = above the horizon); its score sits beside it, across the

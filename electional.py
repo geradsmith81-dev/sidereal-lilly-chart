@@ -18,13 +18,13 @@ import os
 import datetime as dt
 import numpy as np
 import pandas as pd
-from skyfield import almanac
 from skyfield.api import wgs84
 from skyfield.framelib import ecliptic_frame
 
 import sidereal_engine as se
 import lilly_layer as ll
 import forecast
+from sharedcore import ics as ics_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULES = os.path.join(HERE, 'data', 'election_rules.csv')
@@ -161,7 +161,6 @@ def judge(rows, bands, cusps, stars, sun_up, kind, hour_ruler, rules, beams_rule
     if R is None:
         R = ll.interpret(rows, bands, cusps, stars, sun_up, beams_rule=beams_rule)
     P = {p['planet']: p for p in R['planets']}
-    by = {r['body']: r for r in rows}
     items = []     # (rule_id, text, points, source, kind)
     plains = []    # the same lines in plain English (data/election_rules.csv, column 'plain')
     crudes = []    # the same lines in the Foul-Mouthed voice (column 'crude'; voice.py applies the swear filter)
@@ -234,7 +233,6 @@ def judge(rows, bands, cusps, stars, sun_up, kind, hour_ruler, rules, beams_rule
                 if {a['a'], a['b']} == {lord1, lordm} and a['applying']:
                     asp = a['aspect']
                     if asp == 'conjunction':
-                        ang = any(x['house'] in (1, 4, 7, 10) for x in (a1, am))
                         cad = all(x['house'] in (3, 6, 9, 12) for x in (a1, am))
                         add('perf_conj_cadent' if cad else 'perf_conj', a=lord1, b=lordm, dev=a['deviation'])
                     elif asp in ('sextile', 'trine'):
@@ -373,17 +371,11 @@ def ics(wins, label, place, step_min):
         reasons = '; '.join(t for _, t, p, _, kk in w['peak']['items'] if kk == 'good')[:600]
         L += ['BEGIN:VEVENT', f'UID:lilly-election-{a:%Y%m%d%H%M}-{k}@sidereal-lilly', f'DTSTAMP:{now}',
               f'DTSTART:{a:%Y%m%dT%H%M%SZ}', f'DTEND:{b:%Y%m%dT%H%M%SZ}',
-              f"SUMMARY:{w['grade'].title()} time: {label}", f'LOCATION:{place}',
-              'DESCRIPTION:' + (f"Score {w['score']:+.1f}. " + reasons).replace(',', '\\,').replace(';', '\\;'),
+              ics_text.text_prop('SUMMARY', f"{w['grade'].title()} time: {label}"),
+              ics_text.text_prop('LOCATION', place),
+              ics_text.text_prop('DESCRIPTION', f"Score {w['score']:+.1f}. " + reasons),
               'END:VEVENT']
     L.append('END:VCALENDAR')
-
-    def fold(line):                      # RFC 5545: lines of at most 75 octets, continued with a space
-        out, cur = [], ''
-        for ch in line:
-            if len((cur + ch).encode('utf-8')) > 74:
-                out.append(cur); cur = ' ' + ch
-            else:
-                cur += ch
-        return '\r\n'.join(out + [cur])
-    return '\r\n'.join(fold(x) for x in L) + '\r\n'
+    # RFC 5545 escaping of every TEXT value (finding DUP-13) and folding from sharedcore.ics; lines are folded at
+    # 74 octets, as this app always has.
+    return '\r\n'.join(ics_text.fold(x, 74) for x in L) + '\r\n'

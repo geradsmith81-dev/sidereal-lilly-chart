@@ -8,7 +8,6 @@ import sys
 import streamlit as st
 
 import electional as el
-import lilly_layer as ll
 import natal
 import inputs
 import places
@@ -16,18 +15,9 @@ import user_profile as upf
 import device
 import voice
 from calendar_view import GRADE_TXT, compute, heatmap, reasons, day_list
-import inspect
-
-
-# Month lists open without the phone or tablet keyboard (user request, Dec 2026): filter_mode=None turns typing off in
-# the box, so the keyboard stays closed and the whole list can be scrolled. (Streamlit makes only lists of up to 10
-# items keyboard-free by itself.) An older Streamlit without filter_mode gets an ordinary box.
-_NO_TYPING = {'filter_mode': None} if 'filter_mode' in inspect.signature(st.selectbox).parameters else {}
-
-
-def month_box(where, *args, **kwargs):
-    """where.selectbox(...) without typing, for month lists."""
-    return where.selectbox(*args, **kwargs, **_NO_TYPING)
+# Month lists open without the phone or tablet keyboard (user request, Dec 2026): sharedcore.ui.month_box passes
+# filter_mode=None to the selectbox, so the keyboard stays closed and the whole list can be scrolled.
+from sharedcore.ui import month_box  # noqa: E402
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -171,7 +161,7 @@ fr = friends[fi]
 my_name = me['name'] or 'You'
 na, nb = natal.chart_of(me['birth']), natal.chart_of(fr['birth'])
 
-st.markdown(f'#### How your nativities agree')
+st.markdown('#### How your nativities agree')
 with st.container(border=True):
     cols = st.columns(2)
     for col, p, n in ((cols[0], me, na), (cols[1], fr, nb)):
